@@ -85,10 +85,14 @@ class Program
 
     static async Task RunHeadlessAsync(string[] args)
     {
-        IConfiguration configuration = new ConfigurationBuilder().ReadFromFile<Settings.Settings>();
+        var configurationBuilder = new ConfigurationBuilder();
+
+        IConfiguration configuration = configurationBuilder.ReadFromFile<Settings.Settings>();
 
         var settings = new Settings.Settings();
         configuration.Bind(settings);
+
+        var refresher = configurationBuilder.ReadFromServer<Settings.Settings>(configuration);
 
         var services = new ServiceCollection();
 
@@ -98,7 +102,10 @@ class Program
             builder.SetMinimumLevel(LogLevel.Information);
         });
 
+        services.AddHttpClient();
+
         services.Configure<Settings.Settings>(configuration);
+        services.AddSingleton(refresher);
 
         services.AddLANCommanderClient<Settings.Settings>();
         services.AddLANCommanderLauncher();
