@@ -131,14 +131,17 @@ namespace LANCommander.Launcher.Services
 
             try
             {
-                /*var game = await gameService.GetAsync(options.GameId);
-                var manifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(game.InstallDirectory, game.Id);
-                var action = manifest.Actions.FirstOrDefault(a => a.Id == options.ActionId);
+                var game = await gameService.GetAsync(options.GameId);
+                var actions = await gameClient.GetActionsAsync(game.InstallDirectory, game.Id);
 
-                if (action == null)
-                    action = manifest.Actions.OrderBy(a => a.SortOrder).FirstOrDefault(a => a.IsPrimaryAction);
+                // var manifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(game.InstallDirectory, game.Id);
+                // var action = actions?.FirstOrDefault(a => a.Id == options.ActionId);
+                var action = actions?.FirstOrDefault(a => a.IsPrimaryAction) ?? actions?.FirstOrDefault();
 
-                await gameService.Run(game, action);*/
+                // if (action == null)
+                //     action = manifest.Actions.OrderBy(a => a.SortOrder).FirstOrDefault(a => a.IsPrimaryAction);
+
+                await gameService.Run(game, action);
             }
             catch (Exception ex)
             {

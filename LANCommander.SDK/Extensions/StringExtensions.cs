@@ -94,7 +94,8 @@ namespace LANCommander.SDK.Extensions
             {
                 var value = (string)(Environment.GetFolderPath(folder));
 
-                path = Regex.Replace(path, Regex.Escape(value), $"%{folder}%", RegexOptions.IgnoreCase);
+                if (value != "")
+                    path = Regex.Replace(path, Regex.Escape(value), $"%{folder}%", RegexOptions.IgnoreCase);
             }
 
             // These are the ones we're going to support. They are ordered in likeliness they'll be used.
@@ -122,7 +123,8 @@ namespace LANCommander.SDK.Extensions
             {
                 var value = (string)(Environment.GetEnvironmentVariable(variable));
 
-                path = Regex.Replace(path, Regex.Escape(value), $"%{variable}%", RegexOptions.IgnoreCase);
+                if (value != null)
+                    path = Regex.Replace(path, Regex.Escape(value), $"%{variable}%", RegexOptions.IgnoreCase);
             }
 
             return path;

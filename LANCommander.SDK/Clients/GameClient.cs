@@ -2290,7 +2290,7 @@ namespace LANCommander.SDK.Services
 
                             if (manifest.Redistributables != null)
                             {
-                                foreach (var redistributable in manifest.Redistributables.Where(r => r.Scripts != null))
+                                foreach (var redistributable in manifest.Redistributables)
                                 {
                                     await scriptClient.Redistributable_RunNameChangeScriptAsync(installDirectory, gameId, redistributable.Id, alias);
                                 }
@@ -2364,7 +2364,7 @@ namespace LANCommander.SDK.Services
                     
                     if (manifest.Redistributables != null)
                     {
-                        foreach (var redistributable in manifest.Redistributables.Where(r => r.Scripts != null))
+                        foreach (var redistributable in manifest.Redistributables)
                         {
                             await scriptClient.Redistributable_RunBeforeStartScriptAsync(installDirectory, gameId, redistributable.Id);
                         }
@@ -2390,37 +2390,30 @@ namespace LANCommander.SDK.Services
 
                     if (resolvedAction != null && gameManifest.Redistributables != null)
                     {
-                        var wrapperRedistributables = gameManifest.Redistributables
-                            .Where(r => r.Scripts != null && r.Scripts.Any(s => s.Type == Enums.ScriptType.RunWrapper))
-                            .ToList();
-
-                        if (wrapperRedistributables.Any())
+                        if (gameManifest.CustomFields != null && gameManifest.CustomFields.Any())
                         {
-                            if (gameManifest.CustomFields != null && gameManifest.CustomFields.Any())
+                            foreach (var customField in gameManifest.CustomFields)
                             {
-                                foreach (var customField in gameManifest.CustomFields)
-                                {
-                                    context.AddVariable(customField.Name, customField.Value);
-                                }
+                                context.AddVariable(customField.Name, customField.Value);
                             }
+                        }
 
-                            var executablePath = context.ExpandVariables(resolvedAction.Path, installDirectory);
-                            var arguments = context.ExpandVariables(resolvedAction.Arguments, installDirectory, skipSlashes: true);
-                            var workingDirectory = context.ExpandVariables(resolvedAction.WorkingDirectory, installDirectory);
+                        var executablePath = context.ExpandVariables(resolvedAction.Path, installDirectory);
+                        var arguments = context.ExpandVariables(resolvedAction.Arguments, installDirectory, skipSlashes: true);
+                        var workingDirectory = context.ExpandVariables(resolvedAction.WorkingDirectory, installDirectory);
 
-                            if (string.IsNullOrWhiteSpace(workingDirectory))
-                                workingDirectory = installDirectory;
+                        if (string.IsNullOrWhiteSpace(workingDirectory))
+                            workingDirectory = installDirectory;
 
-                            if (!string.IsNullOrWhiteSpace(args))
-                                arguments = string.IsNullOrWhiteSpace(arguments) ? args : arguments + " " + args;
+                        if (!string.IsNullOrWhiteSpace(args))
+                            arguments = string.IsNullOrWhiteSpace(arguments) ? args : arguments + " " + args;
 
-                            foreach (var redistributable in wrapperRedistributables)
-                            {
-                                runWrapperHandled = await scriptClient.Redistributable_RunRunWrapperScriptAsync(installDirectory, gameId, redistributable.Id, executablePath, arguments, workingDirectory, cancellationTokenSource.Token);
+                        foreach (var redistributable in gameManifest.Redistributables)
+                        {
+                            runWrapperHandled = await scriptClient.Redistributable_RunRunWrapperScriptAsync(installDirectory, gameId, redistributable.Id, executablePath, arguments, workingDirectory, cancellationTokenSource.Token);
 
-                                if (runWrapperHandled)
-                                    break;
-                            }
+                            if (runWrapperHandled)
+                                break;
                         }
                     }
                     #endregion
@@ -2455,7 +2448,7 @@ namespace LANCommander.SDK.Services
                     
                     if (manifest.Redistributables != null)
                     {
-                        foreach (var redistributable in manifest.Redistributables.Where(r => r.Scripts != null))
+                        foreach (var redistributable in manifest.Redistributables)
                         {
                             await scriptClient.Redistributable_RunAfterStopScriptAsync(installDirectory, gameId, redistributable.Id);
                         }
